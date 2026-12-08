@@ -1,0 +1,110 @@
+version: 1
+
+endpoint:
+  id: edge_camera:camera_serial_example
+  name: Serial camera protocol example
+  kind: edge_camera
+  transport: usb_serial
+  capabilities:
+    - environment.vision.detect
+    - environment.alert
+    - device.state.observe
+  metadata:
+    roles:
+      - sensing_endpoint
+      - edge_camera
+      - usb_attached_endpoint
+    runtime: external_camera_provider
+    model: provider_defined
+    identity_status: delegated_to_uagentos
+    action_surface:
+      scope: room_or_door_camera
+      risk: low_observe_only
+      feedback: event_and_preview_stream
+
+transport:
+  type: serial_json_lines
+  port: /dev/ttyUSB*
+  baud: 115200
+
+fabric:
+  url: http://127.0.0.1:8791
+  data_dir: data/device_fabric
+  direct_fallback: true
+
+preview:
+  enabled: true
+  host: 0.0.0.0
+  port: 8089
+  output_dir: data/camera_serial
+  scale: 8
+
+frame:
+  enabled: true
+  match:
+    type: vision_frame
+    format: gray8_hex
+    transport: usb_serial
+  format: gray8_hex_chunks
+  fields:
+    width: w
+    height: h
+    frame: frame
+    chunk: chunk
+    chunks: chunks
+    data: data
+
+events:
+  - id: vision_target_detection
+    match:
+      equals:
+        type: vision_state
+        transport: usb_serial
+    active_when:
+      min_field:
+        field: objects
+        value: 1
+      not_contains:
+        - field: state
+          value: NO_TARGET
+    signature_fields:
+      - state
+      - objects
+    throttle_seconds: 45
+    preview_state_field: state
+    severity:
+      default: warning
+      rules:
+        - value: critical
+          when:
+            min_field:
+              field: objects
+              value: 3
+            contains_any:
+              - field: state
+                value: ALERT
+        - value: warning
+          when:
+            contains_any:
+              - field: state
+                value: ALERT
+              - field: state
+                value: NO_HELMET
+    fabric_event:
+      type: environment.vision.detection
+      source: $endpoint.id
+      payload:
+        recipient: owner
+        summary: "Serial camera provider detected {objects} target(s): {state}"
+        detections:
+          - label: person_or_safety_target
+            count: $message.objects
+            state: $message.state
+            confidence: null
+        identity:
+          status: pending
+          known_person: null
+          reason: edge endpoint reports target presence; identity verification is delegated to UAgentOS
+        frame: $message.frame
+        device: $message.device
+        preview_url: http://127.0.0.1:8089/preview.html

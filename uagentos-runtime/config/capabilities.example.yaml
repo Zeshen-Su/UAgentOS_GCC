@@ -1,0 +1,13 @@
+modules:
+  qqbot:
+    app_id: ""
+    client_secret: ""
+    notify_user_openid: ""
+    notify_group_openid: ""
+    notify_recipient: owner
+    notify_target: c2c
+
+runtime:
+  project_root: .
+  data_dir: data/device_fabric
+  event_routes: config/device_fabric/event_routes.yaml

@@ -1,0 +1,70 @@
+id: generic.endpoint_link
+name: Generic Endpoint Link
+kind: template
+version: 1
+
+description: >
+  A protocol-neutral template for the path that connects one endpoint to
+  UAgentOS. The endpoint may be an embedded board, a phone app, a browser tab,
+  a smart-home bridge, a robot backend, or a cloud service. Vendor names,
+  local status strings, and transport quirks belong to concrete bindings, not
+  to this profile.
+
+surfaces:
+  - id: ingress
+    transport: local_or_lan
+    direction: inbound
+    address: ""
+    metadata:
+      evidence:
+        - process_state
+        - port_probe
+        - recent_message_stream
+  - id: relay_or_gateway
+    transport: local_or_lan_or_cloud
+    direction: bidirectional
+    address: ""
+    metadata:
+      optional: true
+      evidence:
+        - socket_probe
+        - inferred_from_recent_messages
+  - id: preview_or_resource
+    transport: http_or_file_or_stream
+    direction: outbound
+    address: ""
+    metadata:
+      optional: true
+
+capabilities:
+  - device.link.observe
+  - device.link.repair
+  - device.state.observe
+
+state:
+  observable:
+    - healthy
+    - degraded
+    - stale
+    - disconnected
+    - last_message_age_seconds
+    - evidence
+  events:
+    - device.link.healthy
+    - device.link.degraded
+    - device.link.stale
+    - device.link.repaired
+    - device.link.repair_failed
+
+safety:
+  default_risk: medium
+  requires_confirmation:
+    - destructive_repair
+    - credential_rotation
+    - firmware_flash
+  blocked_actions:
+    - factory_reset
+    - broad_process_kill
+    - broad_network_scan
+
+resources: []

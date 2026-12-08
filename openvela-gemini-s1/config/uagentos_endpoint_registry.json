@@ -1,0 +1,59 @@
+{
+  "schema": "uagentos.action_surface.registry.v1",
+  "description": "Endpoint registry for the OpenVela Gemini-S1 smart-home Agent system.",
+  "endpoints": [
+    {
+      "id": "openvela:gemini_s1",
+      "kind": "embedded_gateway",
+      "platform": "openvela-nuttx",
+      "transport": "openvela-wifi-websocket-rest-adb",
+      "status": "online",
+      "capabilities": [
+        "device.state.observe",
+        "device.link.observe",
+        "device.control.power",
+        "environment.sense",
+        "communication.capability.emit",
+        "communication.gateway.route"
+      ],
+      "notes": "Gemini-S1 is the OpenVela Agent endpoint. ADB is a development surface; normal control should flow through board-side Agent channels over WiFi."
+    },
+    {
+      "id": "communication:qq_owner",
+      "kind": "human_notification",
+      "platform": "qqbot",
+      "transport": "capability-gateway-to-qq-openapi",
+      "status": "integrated",
+      "capabilities": [
+        "communication.message.send",
+        "communication.notification.enqueue"
+      ],
+      "notes": "Used for owner-facing text and image notifications. The Agent targets the notification capability; QQBot is one adapter implementation."
+    },
+    {
+      "id": "audio:xiaomi_speaker",
+      "kind": "audio_sink",
+      "platform": "xiaomi-speaker",
+      "transport": "openvela-a2dp-source-or-capability-gateway",
+      "status": "integrated",
+      "capabilities": [
+        "communication.audio.speak",
+        "media.audio.play",
+        "media.volume.set"
+      ],
+      "notes": "Preferred path is Gemini-S1 as Bluetooth A2DP source. Until pairing is stable, the same audio capability can be fulfilled by the UAgentOS gateway."
+    },
+    {
+      "id": "printer:xiaomi_photo_printer",
+      "kind": "photo_printer",
+      "platform": "xiaomi-photo-printer",
+      "transport": "ble-or-app-bridge",
+      "status": "adapter_interface_ready",
+      "capabilities": [
+        "output.print.image",
+        "device.link.observe"
+      ],
+      "notes": "The action contract is present; the concrete transport binds when the printer is reachable."
+    }
+  ]
+}

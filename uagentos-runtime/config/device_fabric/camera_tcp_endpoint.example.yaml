@@ -1,0 +1,113 @@
+version: 1
+
+endpoint:
+  id: edge_camera:camera_tcp_example
+  name: TCP camera protocol example
+  kind: edge_camera
+  transport: wifi_tcp
+  capabilities:
+    - environment.vision.detect
+    - environment.alert
+    - device.state.observe
+  metadata:
+    roles:
+      - sensing_endpoint
+      - edge_camera
+    runtime: external_camera_provider
+    model: provider_defined
+    identity_status: delegated_to_uagentos
+    action_surface:
+      scope: room_or_door_camera
+      risk: low_observe_only
+      feedback: event_and_preview_stream
+
+transport:
+  type: tcp_json_lines
+  host: 0.0.0.0
+  port: 3333
+  idle_timeout_seconds: 0
+
+fabric:
+  url: http://127.0.0.1:8791
+  data_dir: data/device_fabric
+  direct_fallback: true
+
+preview:
+  enabled: true
+  host: 0.0.0.0
+  port: 8088
+  output_dir: data/camera_tcp
+  scale: 3
+
+frame:
+  enabled: true
+  match:
+    type: vision_frame
+    format: gray8_hex
+  format: gray8_hex_chunks
+  fields:
+    width: w
+    height: h
+    frame: frame
+    chunk: chunk
+    chunks: chunks
+    data: data
+
+events:
+  - id: vision_target_detection
+    match:
+      equals:
+        type: vision_frame
+    active_when:
+      min_field:
+        field: objects
+        value: 1
+      not_contains:
+        - field: state
+          value: NO_TARGET
+    signature_fields:
+      - frame
+    throttle_seconds: 0
+    min_active_messages: 1
+    defer_until_frame: true
+    inactive_grace_seconds: 0
+    emit_on_change: false
+    repeat_while_active: true
+    preview_state_field: state
+    severity:
+      default: warning
+      rules:
+        - value: critical
+          when:
+            min_field:
+              field: objects
+              value: 3
+            contains_any:
+              - field: state
+                value: ALERT
+        - value: warning
+          when:
+            contains_any:
+              - field: state
+                value: ALERT
+              - field: state
+                value: NO_HELMET
+    fabric_event:
+      type: environment.vision.detection
+      source: $endpoint.id
+      payload:
+        recipient: owner
+        summary: "Camera provider detected {objects} target(s): {state}"
+        target_count: $message.objects
+        detections:
+          - label: person_or_safety_target
+            count: $message.objects
+            state: $message.state
+            confidence: null
+        identity:
+          status: pending
+          known_person: null
+          reason: edge endpoint reports target presence; identity verification is delegated to UAgentOS
+        frame: $message.frame
+        device: $message.device
+        preview_url: http://127.0.0.1:8088/preview.html

@@ -1,0 +1,79 @@
+version: 1
+
+routes:
+  - id: openvela_speak_request_to_speaker
+    description: Route OpenVela Agent speech requests to any available speaker endpoint through Device Fabric.
+    match:
+      event_types:
+        - communication.audio.speak.request
+      severity_at_least: notice
+      payload_has:
+        - summary
+    actions:
+      - role: speaker
+        capability: communication.audio.speak
+        action: speak
+        payload:
+          async: true
+          volume: 92
+          rate: -1
+          message_template: "{summary}"
+
+  - id: environmental_warning_to_owner_outbox
+    description: Queue a human notification when a synthesized environmental warning is emitted.
+    match:
+      event_types:
+        - environment.alert
+      severity_at_least: warning
+    actions:
+      - role: notifier
+        capability: communication.notification.enqueue
+        action: enqueue
+        payload:
+          recipient: "$event.payload.recipient"
+          title: "UAgentOS environment notice"
+          severity: "$event.payload.severity"
+          source: "$event.source"
+          event_type: "$event.type"
+          message_template: "[{severity}] {source}: {summary}"
+
+  - id: vision_detection_to_owner_immediate
+    description: "Disabled for the demo: raw YOLO detection is sensor data, not the user-facing UAgentOS reply."
+    match:
+      event_types:
+        - disabled.environment.vision.detection
+      severity_at_least: warning
+    actions: []
+
+  - id: identity_assessment_to_owner
+    description: Notify the owner after UAgentOS has turned raw camera observations into an identity-aware episode.
+    match:
+      event_types:
+        - environment.identity.assessment
+      severity_at_least: notice
+    actions:
+      - role: notifier
+        capability: communication.notification.enqueue
+        action: enqueue
+        payload:
+          recipient: "$event.payload.recipient"
+          title: ""
+          severity: "$event.payload.severity"
+          source: "$event.source"
+          event_type: "$event.type"
+          frame_path: "$event.payload.frame_path"
+          evidence:
+            - kind: image
+              role: trigger_frame
+              path: "$event.payload.frame_path"
+          message_template: "{summary}"
+      - role: speaker
+        device_id: bluetooth_audio:50:FE:39:39:C7:CE
+        capability: communication.audio.speak
+        action: speak
+        payload:
+          async: true
+          volume: 95
+          rate: -1
+          voice: "Microsoft Huihui Desktop"
+          message_template: "提醒一下，{summary}"

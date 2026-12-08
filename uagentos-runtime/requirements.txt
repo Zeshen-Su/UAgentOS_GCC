@@ -1,0 +1,11 @@
+litellm
+python-dotenv
+pyyaml
+python-pptx
+mcp
+numpy
+httpx
+websockets
+schedule
+pyserial==3.5
+openai

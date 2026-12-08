@@ -1,0 +1,108 @@
+{
+  "schema": "uagentos.device_fabric.tool_registry.v1",
+  "endpoint": {
+    "id": "gemini_s1_openvela",
+    "platform": "openvela-nuttx",
+    "transport": "adb",
+    "description": "Gemini-S1 board running OpenVela/NuttX and exposed to the host through the PhoenixSuit ADB bridge."
+  },
+  "tools": [
+    {
+      "name": "light.set",
+      "kind": "actuator",
+      "domain": "smart_home.light",
+      "description": "Set a room light state and mirror the actuation on the OpenVela endpoint LED service.",
+      "input_schema": {
+        "type": "object",
+        "required": ["room", "on"],
+        "properties": {
+          "room": {"type": "string", "examples": ["客厅", "卧室", "书房"]},
+          "on": {"type": "boolean"}
+        }
+      },
+      "openvela_binding": {
+        "handler": "tool_light_set",
+        "endpoint_command": "leds"
+      }
+    },
+    {
+      "name": "environment.read",
+      "kind": "sensor",
+      "domain": "smart_home.environment",
+      "description": "Read room environment state from Gemini-S1 board sensors when available, then attach board telemetry as live endpoint evidence.",
+      "input_schema": {
+        "type": "object",
+        "required": ["room"],
+        "properties": {
+          "room": {"type": "string", "examples": ["客厅", "卧室", "书房"]}
+        }
+      },
+      "openvela_binding": {
+        "handler": "tool_environment_read",
+        "endpoint_commands": [
+          "uorb_listener sensor_temp 1",
+          "uorb_listener sensor_humi 1",
+          "uorb_listener sensor_light 1",
+          "uorb_listener sensor_prox 1",
+          "free"
+        ],
+        "sensor_sources": {
+          "temperature_c": "SHTC3 uORB sensor_temp",
+          "humidity_percent": "SHTC3 uORB sensor_humi",
+          "light_lux": "LTR553 uORB sensor_light",
+          "proximity_cm": "LTR553 uORB sensor_prox"
+        }
+      }
+    },
+    {
+      "name": "device.status",
+      "kind": "diagnostic",
+      "domain": "device.health",
+      "description": "Report the OpenVela endpoint network and process state.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "reason": {"type": "string"}
+        }
+      },
+      "openvela_binding": {
+        "handler": "tool_device_status",
+        "endpoint_commands": ["ifconfig", "ps", "date", "uptime", "ntpcstatus"]
+      }
+    },
+    {
+      "name": "device.time.sync",
+      "kind": "diagnostic",
+      "domain": "device.health.time",
+      "description": "Set Gemini-S1 OpenVela system time from the host clock so the local display and logs share a correct timeline.",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "openvela_binding": {
+        "handler": "tool_device_time_sync",
+        "endpoint_commands": ["date -s '<host time>'", "date", "ntpcstatus"]
+      }
+    },
+    {
+      "name": "capability.emit",
+      "kind": "fabric",
+      "domain": "device_fabric.event",
+      "description": "Emit a generic capability request from the OpenVela Agent node so QQ, speakers, cameras, printers, and future devices share one extensible action contract.",
+      "input_schema": {
+        "type": "object",
+        "required": ["target", "capability", "payload"],
+        "properties": {
+          "target": {"type": "string", "examples": ["audio:xiaomi_speaker", "communication:qq_owner"]},
+          "capability": {"type": "string", "examples": ["communication.audio.speak", "communication.message.send"]},
+          "payload": {"type": "object"},
+          "priority": {"type": "string", "examples": ["notice", "warning", "urgent"]}
+        }
+      },
+      "openvela_binding": {
+        "handler": "gemini_capability_emit",
+        "outbox": "/data/ai_agent/capability_outbox.jsonl"
+      }
+    }
+  ]
+}

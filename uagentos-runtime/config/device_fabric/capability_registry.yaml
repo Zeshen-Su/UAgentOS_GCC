@@ -1,0 +1,99 @@
+version: 1
+
+namespaces:
+  device:
+    description: Generic device lifecycle, state, and control.
+  media:
+    description: Images, audio, video, camera streams, and generated assets.
+  output:
+    description: Physical or virtual output surfaces.
+  environment:
+    description: Sensors that observe the physical world.
+  automation:
+    description: Higher-level scenes, routines, and local automations.
+  compute:
+    description: Local, remote, or embedded compute services.
+  communication:
+    description: Human and device communication channels.
+
+capabilities:
+  device.discover:
+    actions: [scan, identify]
+    description: Find and identify nearby, paired, networked, or manually configured devices.
+  device.state.observe:
+    actions: [read, subscribe]
+    description: Read current state or subscribe to state changes.
+  device.link.observe:
+    actions: [health, diagnose, subscribe]
+    description: Observe the health evidence of an endpoint link, including process state, transport probes, message streams, and downstream availability.
+  device.link.repair:
+    actions: [repair, restart_component, reconnect]
+    description: Run bounded, policy-governed repair actions for an endpoint link without depending on product-specific kernel branches.
+  device.control.power:
+    actions: [on, off, toggle]
+    description: Basic power control for devices that expose it.
+  device.control.configure:
+    actions: [read_config, write_config]
+    description: Read or update adapter-safe configuration.
+  media.photo.capture:
+    actions: [capture]
+    description: Acquire a still image from a camera-capable device.
+  media.photo.upload:
+    actions: [upload]
+    aliases: [photo.upload, phone_input]
+    description: Receive a photo from a phone, camera, app, web page, or file watcher.
+  media.image.enhance:
+    actions: [enhance, transform]
+    aliases: [image.enhance]
+    description: Transform an image through local processing, AI generation, or a remote service.
+  media.image.store:
+    actions: [save, publish]
+    description: Store an image into a local folder, phone album, cloud store, or app sandbox.
+  output.print.image:
+    actions: [print, spool, cancel]
+    aliases: [printer.print_image]
+    description: Print or stage an image on any image-printing backend.
+  output.display.image:
+    actions: [show, hide]
+    description: Show an image on a screen, smart display, browser, or projection surface.
+  environment.sense:
+    actions: [read, subscribe]
+    description: Read sensor values such as light, temperature, motion, or proximity.
+  automation.scene.run:
+    actions: [run, stop]
+    description: Trigger a scene spanning multiple devices or services.
+  compute.job.run:
+    actions: [run, cancel, status]
+    description: Run a computation on a local service, cloud function, model, or edge device.
+  communication.message.send:
+    actions: [send]
+    description: Send messages through QQ, SMS, push, email, chat apps, or future channels.
+  communication.audio.speak:
+    actions: [speak]
+    description: Speak text through a local speaker, Bluetooth audio sink, smart speaker, browser endpoint, or future TTS channel.
+  media.audio.play:
+    actions: [play, stop]
+    description: Play or stop audio on a local speaker, Bluetooth audio sink, media player, smart speaker, or Home Assistant media entity.
+  media.volume.set:
+    actions: [set, mute, unmute]
+    description: Adjust audio output volume on endpoints that expose safe local or remote volume control.
+  media.playback.control:
+    actions: [play, pause, stop, next, previous]
+    description: Control playback on endpoints that expose AVRCP, media-session, Home Assistant, or vendor media controls.
+
+  environment.vision.detect:
+    actions: [publish, subscribe]
+    aliases: [vision.detect, object.detect]
+    description: Publish or subscribe to camera/model detections from any vision-capable endpoint.
+  environment.alert:
+    actions: [publish, route]
+    description: Publish a normalized environmental alert derived from sensors, cameras, models, or human reports.
+  communication.notification.enqueue:
+    actions: [enqueue]
+    description: Queue a local notification for phone apps, web clients, QQ adapters, or other human-facing channels.
+  communication.notification.receive:
+    actions: [poll, ack]
+    description: Let a human-facing endpoint receive or acknowledge queued notifications.
+  communication.notification.stream:
+    actions: [open, close]
+    description: Maintain a live delivery channel so UAgentOS can push notifications to paired endpoints.

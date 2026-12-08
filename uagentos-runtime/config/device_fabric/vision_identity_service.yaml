@@ -1,0 +1,28 @@
+fabric_url: http://127.0.0.1:8791
+data_dir: data/device_fabric
+events_path: data/device_fabric/events.jsonl
+frame_path: data/camera_tcp/latest_frame.png
+allowed_people_dir: data/device_fabric/identity/allowed_people
+people_dir: data/device_fabric/identity/people
+episodes_dir: data/device_fabric/identity/episodes
+system_prompt: config/prompts/uagentos_device_microkernel_system.md
+recipient: owner
+poll_seconds: 1
+throttle_seconds: 45
+merge_window_seconds: 25
+reassess_min_seconds: 5
+known_min_confidence: 0.72
+scene_change_distance: 42
+instance_lock_path: data/device_fabric/vision_identity_service.lock
+emit_alert_events: false
+match_event_types:
+  - environment.vision.detection
+
+provider:
+  base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+  model: qwen3-vl-plus
+  api_key_env: DASHSCOPE_API_KEY
+  profile_config: config/profiles.yaml
+  profile_key_path: roles.assistant.llm.api_key
+  temperature: 0.1
+  timeout: 45

@@ -1,0 +1,58 @@
+id: generic.connected_thing
+name: Generic Connected Thing
+kind: template
+version: 1
+
+description: >
+  A protocol-neutral template for any object UAgentOS can observe, command,
+  or route through. This is intentionally not tied to a robot, phone, printer,
+  app, vendor, bus, or cloud.
+
+surfaces:
+  - id: local_api
+    transport: local
+    direction: bidirectional
+    address: ""
+    metadata: {}
+  - id: lan_api
+    transport: lan
+    direction: bidirectional
+    address: ""
+    metadata: {}
+  - id: app_bridge
+    transport: app_bridge
+    direction: bidirectional
+    address: ""
+    metadata: {}
+  - id: ble
+    transport: bluetooth_le
+    direction: bidirectional
+    address: ""
+    metadata: {}
+  - id: cloud_api
+    transport: cloud
+    direction: bidirectional
+    address: ""
+    metadata: {}
+
+capabilities:
+  - device.discover
+  - device.state.observe
+
+state:
+  observable:
+    - online
+    - battery
+    - health
+    - current_mode
+  events:
+    - device.online
+    - device.offline
+    - device.state.changed
+
+safety:
+  default_risk: medium
+  requires_confirmation: []
+  blocked_actions: [factory_reset]
+
+resources: []

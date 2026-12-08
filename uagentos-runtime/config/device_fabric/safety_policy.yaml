@@ -1,0 +1,94 @@
+version: 1
+
+defaults:
+  unknown_capability: require_confirmation
+  unknown_device: block
+  destructive_action: require_confirmation
+
+capabilities:
+  device.discover:
+    risk: low
+    decision: allow
+  device.state.observe:
+    risk: low
+    decision: allow
+  media.photo.upload:
+    risk: low
+    decision: allow
+  media.image.enhance:
+    risk: low
+    decision: allow
+  media.image.store:
+    risk: low
+    decision: allow
+  output.display.image:
+    risk: low
+    decision: allow
+  output.print.image:
+    risk: medium
+    decision: allow
+  device.control.configure:
+    risk: medium
+    decision: require_confirmation
+  device.control.power:
+    risk: medium
+    decision: require_confirmation
+  automation.scene.run:
+    risk: medium
+    decision: require_confirmation
+  environment.sense:
+    risk: low
+    decision: allow
+  communication.message.send:
+    risk: medium
+    decision: require_confirmation
+  communication.audio.speak:
+    risk: low
+    decision: allow
+  media.audio.play:
+    risk: low
+    decision: allow
+  media.volume.set:
+    risk: low
+    decision: allow
+  media.playback.control:
+    risk: low
+    decision: allow
+  communication.notification.enqueue:
+    risk: low
+    decision: allow
+  communication.notification.receive:
+    risk: low
+    decision: allow
+  communication.notification.stream:
+    risk: low
+    decision: allow
+  environment.vision.detect:
+    risk: low
+    decision: allow
+  environment.alert:
+    risk: low
+    decision: allow
+  compute.job.run:
+    risk: medium
+    decision: allow
+
+actions:
+  cancel:
+    decision: allow
+  delete:
+    decision: require_confirmation
+  erase:
+    decision: require_confirmation
+  factory_reset:
+    decision: block
+  unlock:
+    decision: require_confirmation
+  purchase:
+    decision: require_confirmation
+  send:
+    decision: require_confirmation
+
+confirmation:
+  payload_flag: human_confirmed
+  reason_field: confirmation_reason

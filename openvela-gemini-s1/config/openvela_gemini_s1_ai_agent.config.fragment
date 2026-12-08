@@ -1,0 +1,46 @@
+# Gemini-S1 OpenVela AI Agent configuration fragment.
+#
+# Merge these symbols into the Gemini-S1 board defconfig/menuconfig when
+# building the board image. Exact dependency names may vary by vendor tree, so
+# treat this as the project intent and verify in menuconfig.
+
+CONFIG_EXAMPLES_AI_AGENT_VELA=y
+CONFIG_EXAMPLES_AI_AGENT_VELA_PROGNAME="ai_agent"
+CONFIG_EXAMPLES_AI_AGENT_VELA_STACKSIZE=32768
+CONFIG_EXAMPLES_AI_AGENT_VELA_PRIORITY=100
+CONFIG_EXAMPLES_AI_AGENT_VELA_DATA_DIR="/data/agent"
+CONFIG_EXAMPLES_AI_AGENT_VELA_NODE_ID="gemini-s1-home-agent"
+CONFIG_EXAMPLES_AI_AGENT_VELA_NODE_DISPLAY_NAME="Gemini-S1 Home Agent"
+
+# Production posture: allow safe diagnostics and sensor reads, block shell
+# mutation primitives. During early bring-up this can temporarily be switched to
+# CONFIG_EXAMPLES_AI_AGENT_VELA_SHELL_FULL=y.
+CONFIG_EXAMPLES_AI_AGENT_VELA_SHELL_ALLOWLIST=y
+# CONFIG_EXAMPLES_AI_AGENT_VELA_SHELL_FULL is not set
+# CONFIG_EXAMPLES_AI_AGENT_VELA_SHELL_DENY is not set
+
+# Smart-home connectivity surfaces.
+CONFIG_AI_AGENT_NODE=y
+CONFIG_AI_AGENT_MCP=y
+CONFIG_AI_AGENT_MQTT=y
+CONFIG_AI_AGENT_REST_API=y
+
+# Gemini-S1 can be an audio endpoint controller. The stock minidisplay image
+# enabled A2DP sink; speaker control needs source mode so the board can connect
+# to an external Bluetooth speaker as an audio source.
+CONFIG_BLUETOOTH_A2DP_SOURCE=y
+CONFIG_BLUETOOTH_AVRCP_TARGET=y
+CONFIG_BT_A2DP_SOURCE=y
+CONFIG_BLUETOOTH_FRAMEWORK_SOCKET_IPC=y
+CONFIG_BLUETOOTH_IPC_JOIN_LOOP=y
+CONFIG_BLUETOOTH_SERVER=y
+
+# Keep heavyweight app channels off until the board memory budget is measured.
+# CONFIG_AI_AGENT_FEISHU is not set
+# CONFIG_AI_AGENT_WEIXIN is not set
+# CONFIG_AI_AGENT_LVGL_UI is not set
+
+# Enable camera/voice only when the Gemini-S1 board config exposes the required
+# V4L2/audio devices and enough heap remains.
+# CONFIG_AI_AGENT_CAMERA is not set
+# CONFIG_AI_AGENT_AUDIO_PREPROCESS is not set
