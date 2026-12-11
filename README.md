@@ -24,3 +24,5 @@
 ## 来源与许可
 
 本快照整理自作者的设备集成工程，源地址见 GitLink 的 `Zeshen/uagentos-realworld-device-harness`。本仓库采用独立快照历史，不包含原工程完整提交历史。复用组件的作者、许可证和 NOTICE 保留在对应目录；详见 LICENSE 和 NOTICE.md。
+
+外围适配补充见 [手机登记、家居服务与 Android 应用桥接](uagentos-runtime/modules/hardware/README.md)，含设备输出流解析与离线软件检查。
