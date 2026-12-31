@@ -9,6 +9,10 @@ class AdbAdapter(DiscoveryAdapter):
 
     def discover(self) -> list[DeviceRecord]:
         code, stdout, stderr = run_text(["adb", "devices", "-l"], timeout=12)
+        return self.parse_listing(code, stdout, stderr)
+
+    def parse_listing(self, code: int, stdout: str, stderr: str) -> list[DeviceRecord]:
+        """Parse an adb devices -l result, including its header."""
         records: list[DeviceRecord] = []
         if code != 0:
             records.append(DeviceRecord(
@@ -46,7 +50,8 @@ class AdbAdapter(DiscoveryAdapter):
                 source=self.id,
                 status=status,
                 address=serial,
-                capabilities=["phone_input", "phone.bridge", "photo.upload", "android_bridge"],
+                capabilities=["phone_input", "phone.bridge", "photo.upload", "android_bridge"]
+                if status == "device" else [],
                 metadata={"raw": line},
             ))
         return records
